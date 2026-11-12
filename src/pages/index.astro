@@ -10,10 +10,19 @@ import HajjDeadline from "../components/HajjDeadline.astro";
 import MoneyTransferPartners from "../components/MoneyTransferPartners.astro";
 import ShopOffers from "../components/ShopOffers.astro";
 import { destinations } from "../data/destinations";
+import NoticeBanner from "../components/NoticeBanner.astro";
 import { site } from "../data/site";
+import { getLiveNotice } from "../lib/notice";
+
+// Rendered per request so a notice saved in the staff dashboard shows straight away.
+export const prerender = false;
+
+const notice = await getLiveNotice();
 ---
 
 <Layout title="Home" fullTitle="Heckmondwike Travel & Tours | Flights, Hajj & Umrah, Money Transfer">
+  {notice && <NoticeBanner notice={notice} />}
+
   <!-- Hero -->
   <section class="relative overflow-hidden bg-navy pt-16 pb-20 sm:pt-24 sm:pb-28 px-4 sm:px-6">
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(63,217,199,0.15),transparent_60%)]"></div>

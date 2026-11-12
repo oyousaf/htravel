@@ -1,0 +1,67 @@
+---
+import type { Notice } from "../lib/notice";
+
+interface Props {
+  notice: Notice;
+}
+
+const { notice } = Astro.props;
+const urgent = notice.tone === "urgent";
+---
+
+<section
+  aria-labelledby="site-notice-heading"
+  class:list={[
+    "notice-banner relative border-b",
+    urgent ? "bg-red-300 border-red-400 text-red-950" : "bg-amber-300 border-amber-400 text-amber-950",
+  ]}
+>
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 py-4 sm:py-5 flex items-start gap-3 sm:gap-4">
+    <span
+      class:list={[
+        "grid h-9 w-9 shrink-0 place-items-center rounded-full",
+        urgent ? "bg-red-950/10 text-red-900" : "bg-amber-950/10 text-amber-900",
+      ]}
+      aria-hidden="true"
+    >
+      {
+        urgent ? (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+            <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+            <path d="M12 9v4M12 17h.01" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v5M12 8h.01" />
+          </svg>
+        )
+      }
+    </span>
+    <div class="min-w-0 pt-1.5">
+      <h2 id="site-notice-heading" class:list={["font-bold leading-snug", !notice.title && "sr-only"]}>
+        {notice.title || "Important notice"}
+      </h2>
+      <p class:list={["text-sm sm:text-base leading-relaxed whitespace-pre-line wrap-break-word", notice.title && "mt-1"]}>
+        {notice.message}
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .notice-banner {
+    animation: notice-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes notice-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .notice-banner {
+      animation: none;
+    }
+  }
+</style>
