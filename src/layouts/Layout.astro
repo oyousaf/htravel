@@ -31,7 +31,13 @@ const websiteData = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: site.name,
-  alternateName: ["Heckmondwike Travel", "Hecky Travel"],
+  alternateName: [
+    "Heckmondwike Travel and Tours",
+    "Heckmondwike Travel",
+    "Hecky Travel & Tours",
+    "Hecky Travel and Tours",
+    "Hecky Travel",
+  ],
   url: Astro.site?.toString(),
 };
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
