@@ -17,7 +17,7 @@
 
   function updateVisibility() {
     if (!btn) return;
-    const isVisible = window.scrollY > 480;
+    const isVisible = window.scrollY > 600;
     btn.classList.toggle("opacity-0", !isVisible);
     btn.classList.toggle("translate-y-4", !isVisible);
     btn.classList.toggle("pointer-events-none", !isVisible);
