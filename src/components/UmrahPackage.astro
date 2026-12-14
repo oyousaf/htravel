@@ -66,8 +66,12 @@ const hotels = p.hotels.map((h) => {
         }
       </ul>
       <ul class="mt-3 space-y-1 text-sm text-white/60">
-        <li>Youth &amp; child price: {gbp(p.youthChildDiscount)} less</li>
-        <li>Prices valid for British passports — other nationalities {gbp(p.nonBritishSurcharge)} extra</li>
+        {!!p.youthChildDiscount && <li>Youth &amp; child price: {gbp(p.youthChildDiscount)} less</li>}
+        {!!p.nonBritishSurcharge && (
+          <li>Prices valid for British passports — other nationalities {gbp(p.nonBritishSurcharge)} extra</li>
+        )}
+        {p.depositNote && <li>{p.depositNote}</li>}
+        {p.notes.map((n) => <li>{n}</li>)}
       </ul>
     </div>
 
@@ -91,12 +95,12 @@ const hotels = p.hotels.map((h) => {
 
   <div>
     <h4 class="text-white font-semibold mb-3">Flights ({p.airline})</h4>
-    <ul class="grid md:grid-cols-3 gap-3">
+    <ul class:list={["grid sm:grid-cols-2 gap-3", p.flights.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"]}>
       {
         p.flights.map((f) => (
           <li class="rounded-2xl bg-navy-dark/60 border border-white/10 p-4 text-sm">
             <p class="flex justify-between text-white/55 text-xs">
-              <span>{dayDate(f.leg === "outbound" ? p.departDate : p.returnDate)}</span>
+              <span>{dayDate(addDays(f.leg === "outbound" ? p.departDate : p.returnDate, f.dayOffset ?? 0))}</span>
               <span class="font-mono">{f.flight}</span>
             </p>
             <p class="text-white mt-2">

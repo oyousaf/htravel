@@ -11,11 +11,12 @@ export interface UmrahHotel {
 
 export interface UmrahFlight {
   leg: "outbound" | "return"; // dated from the package's departure or return date
+  dayOffset?: number; // days after that date, for a connection that leaves after midnight
   flight: string;
   from: string;
   departs: string;
   to: string;
-  arrives: string;
+  arrives: string; // "12:05 am (+1)" when it lands the next day
   duration: string;
 }
 
@@ -26,9 +27,11 @@ export interface UmrahPackage {
   leader: string;
   hotels: UmrahHotel[];
   rooms: { label: string; price: number }[]; // price editable
-  youthChildDiscount: number;
-  nonBritishSurcharge: number;
+  youthChildDiscount?: number; // only listed when the season's flyer offers one
+  nonBritishSurcharge?: number;
   deposit: number; // editable
+  depositNote?: string;
+  notes: string[];
   airline: string;
   flights: UmrahFlight[];
   flightNote: string;
@@ -66,36 +69,47 @@ export const maktabOptions = ["A", "B", "C", "D"].flatMap((maktab) =>
   [1, 2, 3, 4, 5].map((zone) => `Maktab ${maktab}, Zone ${zone}`)
 );
 
+// Bump when defaultUmrah is replaced with a new season's package, so edits saved
+// in the dashboard for the old one (dates, hotels, prices) don't override it.
+export const umrahEdition = "2027-02-ramadan";
+
 export const defaultUmrah: UmrahPackage = {
-  name: "October Umrah Package",
-  departDate: "2026-10-18",
-  returnDate: "2026-10-30",
+  name: "Ramadan Half-Term Umrah Package",
+  departDate: "2027-02-09",
+  returnDate: "2027-02-20",
   leader: "Al-Hajj Tahir Nawaz",
   hotels: [
-    { city: "Makkah", name: "Emaar Grand Hotel", stars: 4, nights: 7, board: "Breakfast" },
-    { city: "Madinah", name: "Emaar Royal Hotel Madinah", stars: 5, nights: 5, board: "Breakfast" },
+    { city: "Madinah", name: "Valley Al Madinah", stars: 4, nights: 4, board: "Sahoor (breakfast)" },
+    { city: "Makkah", name: "Emaar Grand Hotel or similar", stars: 5, nights: 7, board: "Sahoor (breakfast)" },
   ],
   rooms: [
-    { label: "Quad sharing", price: 1350 },
-    { label: "Triple sharing", price: 1450 },
-    { label: "Double sharing", price: 1650 },
+    { label: "Quad sharing", price: 1474 },
+    { label: "Triple sharing", price: 1574 },
+    { label: "Double sharing", price: 1674 },
   ],
-  youthChildDiscount: 100,
-  nonBritishSurcharge: 110,
-  deposit: 200,
-  airline: "Saudia",
+  deposit: 500,
+  depositNote: "Triple and double rooms need an additional deposit.",
+  notes: ["Passports must be valid for at least 6 months."],
+  airline: "Turkish Airlines",
   flights: [
-    { leg: "outbound", flight: "SV124", from: "Manchester (MAN)", departs: "2:45 pm", to: "Jeddah (JED)", arrives: "11:15 pm", duration: "6h 30m" },
-    { leg: "return", flight: "SV1421", from: "Madinah (MED)", departs: "3:35 am", to: "Jeddah (JED)", arrives: "4:50 am", duration: "1h 15m" },
-    { leg: "return", flight: "SV123", from: "Jeddah (JED)", departs: "8:00 am", to: "Manchester (MAN)", arrives: "11:55 am", duration: "6h 55m" },
+    { leg: "outbound", flight: "TK1996", from: "Manchester (MAN)", departs: "4:55 pm", to: "Istanbul (IST)", arrives: "12:05 am (+1)", duration: "4h 10m" },
+    { leg: "outbound", dayOffset: 1, flight: "TK98", from: "Istanbul (IST)", departs: "1:40 am", to: "Madinah (MED)", arrives: "5:05 am", duration: "3h 25m" },
+    { leg: "return", flight: "TK97", from: "Jeddah (JED)", departs: "6:20 am", to: "Istanbul (IST)", arrives: "10:35 am", duration: "4h 15m" },
+    { leg: "return", flight: "TK1991", from: "Istanbul (IST)", departs: "11:35 am", to: "Manchester (MAN)", arrives: "12:55 pm", duration: "4h 20m" },
   ],
-  flightNote: "Local times shown. Return connects in Jeddah (3h 10m transit).",
+  flightNote: "Local times shown. Both ways connect in Istanbul (1h 35m out, 1h back).",
   transport: [
-    "Jeddah Airport to Makkah hotel",
-    "Makkah hotel to Madinah hotel",
-    "Madinah hotel to Madinah Airport",
+    "Madinah Airport to Madinah hotel",
+    "Madinah hotel to Makkah hotel",
+    "Makkah hotel to Jeddah Airport",
   ],
-  includes: ["Visa waiver on British passport", "Flights", "Transport", "Ziyarat", "Hotels"],
+  includes: [
+    "Return flights, 46 kg + 5 L Zamzam",
+    "ETA visa",
+    "Hotels with sahoor",
+    "Ziyarat in Makkah & Madinah",
+    "Qualified tour guide",
+  ],
 };
 
 export const defaultHajj: HajjSeason = {

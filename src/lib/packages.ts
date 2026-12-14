@@ -3,6 +3,7 @@ import {
   defaultHajj,
   defaultUmrah,
   maktabOptions,
+  umrahEdition,
   type DateWindow,
   type HajjSeason,
   type UmrahPackage,
@@ -29,7 +30,8 @@ export interface HajjEdits {
   packages: { departure?: DateWindow; return?: DateWindow; hotels: string[]; rooms: number[] }[];
 }
 
-const UMRAH_KEY = "packages:umrah";
+// Keyed by season, so edits saved for an earlier package can't override a new one.
+const UMRAH_KEY = `packages:umrah:${umrahEdition}`;
 const HAJJ_KEY = "packages:hajj";
 
 const memory: { umrah: UmrahEdits | null; hajj: HajjEdits | null } = { umrah: null, hajj: null };

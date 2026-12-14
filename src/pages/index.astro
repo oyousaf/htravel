@@ -13,11 +13,13 @@ import { destinations } from "../data/destinations";
 import NoticeBanner from "../components/NoticeBanner.astro";
 import { site } from "../data/site";
 import { getLiveNotice } from "../lib/notice";
+import FlightDeals from "../components/FlightDeals.astro";
+import { getLiveDeals } from "../lib/flightDeals";
 
 // Rendered per request so a notice saved in the staff dashboard shows straight away.
 export const prerender = false;
 
-const notice = await getLiveNotice();
+const [notice, deals] = await Promise.all([getLiveNotice(), getLiveDeals()]);
 ---
 
 <Layout title="Home" fullTitle="Heckmondwike Travel & Tours | Flights, Hajj & Umrah, Money Transfer">
@@ -54,6 +56,13 @@ const notice = await getLiveNotice();
       </div>
     </div>
   </section>
+
+  <!-- Special offers: hidden once every deal has departed or been switched off -->
+  {deals.length > 0 && (
+    <Section id="offers" class="bg-navy-light/30">
+      <FlightDeals deals={deals} />
+    </Section>
+  )}
 
   <!-- Services -->
   <Section>

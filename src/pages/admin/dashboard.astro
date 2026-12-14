@@ -3,19 +3,21 @@ import AdminLayout from "../../layouts/AdminLayout.astro";
 import BrandMark from "../../components/BrandMark.astro";
 import { isAuthed } from "../../lib/adminAuth";
 import { getManualRates } from "../../lib/manualRates";
-import { addDays, dateWindow, getHajj, getUmrah, isUpcoming, nightsBetween, todayInLondon } from "../../lib/packages";
+import { addDays, dateRange, dateWindow, getHajj, getUmrah, isUpcoming, nightsBetween, todayInLondon } from "../../lib/packages";
 import { maktabOptions } from "../../data/hajjUmrah";
 import { getNotice, MESSAGE_MAX, nextMonday, TITLE_MAX } from "../../lib/notice";
+import { getDeals } from "../../lib/flightDeals";
 
 export const prerender = false;
 
 if (!isAuthed(Astro.cookies)) return Astro.redirect("/admin");
 
-const [rates, umrah, hajj, notice] = await Promise.all([
+const [rates, umrah, hajj, notice, deals] = await Promise.all([
   getManualRates().catch(() => null),
   getUmrah(),
   getHajj(),
   getNotice().catch(() => null),
+  getDeals(),
 ]);
 const today = todayInLondon();
 const noticeEnded = !!notice?.enabled && !!notice.until && notice.until < today;
@@ -36,6 +38,7 @@ const ukDate = (ymd: string) => ymd.split("-").reverse().join("/");
 const sections = [
   { id: "rates", label: "Exchange rates" },
   { id: "notice", label: "Notice" },
+  { id: "offers", label: "Offers" },
   { id: "umrah", label: "Umrah" },
   { id: "hajj", label: "Hajj" },
 ];
@@ -231,6 +234,66 @@ const pill = "rounded-full px-3 py-1 text-xs font-medium";
           </div>
 
           <button type="submit" class={saveButton}>Save notice</button>
+        </form>
+      </section>
+
+      <!-- Special offers -->
+      <section id="offers" class={card}>
+        <div class="flex items-start gap-4 mb-7">
+          <span class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-amber-300/10 text-amber-200 ring-1 ring-amber-300/20">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2Z" /></svg>
+          </span>
+          <div>
+            <h2 class="text-xl font-bold">Special offers</h2>
+            <p class="text-white/50 text-sm mt-0.5">Flight deals on the homepage. Each one comes down by itself on its departure day.</p>
+          </div>
+        </div>
+
+        <form data-admin-form="offers" data-section="offers" class="space-y-6">
+          <div class="grid lg:grid-cols-3 gap-4">
+            {
+              deals.map((d) => {
+                const departed = !isUpcoming(d.departDate);
+                return (
+                  <fieldset data-deal={d.id} class="rounded-2xl bg-navy-dark/40 ring-1 ring-white/10 p-5 space-y-4">
+                    <legend class="sr-only">{d.title}</legend>
+                    <div>
+                      <p class="text-amber-200 text-sm font-semibold">{d.title}</p>
+                      <p class="text-white/50 text-xs mt-0.5">
+                        {d.origin.code} → {d.destination.code}{d.returnFrom && ` · ${d.returnFrom.code} → ${d.origin.code}`} · {dateRange(d.departDate, d.returnDate)}
+                      </p>
+                    </div>
+                    {departed ? (
+                      <p class={`${pill} w-fit bg-white/5 text-white/60 ring-1 ring-white/10`}>Departed, no longer shown</p>
+                    ) : (
+                      <label class="flex w-fit cursor-pointer items-center gap-3">
+                        <input data-field="enabled" type="checkbox" role="switch" checked={d.enabled} class="peer sr-only" />
+                        <span
+                          aria-hidden="true"
+                          class="relative h-7 w-12 shrink-0 rounded-full bg-white/10 ring-1 ring-white/15 transition-colors peer-checked:bg-teal peer-focus-visible:ring-4 peer-focus-visible:ring-teal/30 after:absolute after:left-1 after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5"
+                        ></span>
+                        <span class="text-sm font-medium">Show on the homepage</span>
+                      </label>
+                    )}
+                    {departed && <input data-field="enabled" type="checkbox" checked={d.enabled} hidden />}
+                    <div class="grid grid-cols-2 gap-3">
+                      {([["adult", "Adult"], ["child", "Youth & child"]] as const).map(([key, text]) => (
+                        <div>
+                          <label for={`deal-${d.id}-${key}`} class={label}>{text}</label>
+                          <div class="relative">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-white/40">£</span>
+                            <input id={`deal-${d.id}-${key}`} data-field={key} type="number" min="1" step="1" required value={d[key]} class={`${input} pl-7 tabular-nums`} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </fieldset>
+                );
+              })
+            }
+          </div>
+          <p class="text-xs text-white/45">Flight times and routes are set when a new flyer comes in. Send it over and we&#39;ll add it.</p>
+          <button type="submit" class={saveButton}>Save offers</button>
         </form>
       </section>
 
@@ -495,11 +558,14 @@ const pill = "rounded-full px-3 py-1 text-xs font-medium";
   #notice {
     animation-delay: 160ms;
   }
-  #umrah {
+  #offers {
     animation-delay: 240ms;
   }
-  #hajj {
+  #umrah {
     animation-delay: 320ms;
+  }
+  #hajj {
+    animation-delay: 400ms;
   }
   @keyframes panel-in {
     from {
@@ -692,6 +758,21 @@ const pill = "rounded-full px-3 py-1 text-xs font-medium";
         cashPickup: value(form, '[name="cashPickup"]'),
         bankTransfer: value(form, '[name="bankTransfer"]'),
         date: value(form, '[name="date"]'),
+      },
+    }),
+    offers: (form) => ({
+      url: "/api/admin/offers",
+      body: {
+        deals: Object.fromEntries(
+          Array.from(form.querySelectorAll<HTMLElement>("[data-deal]")).map((d) => [
+            d.dataset.deal!,
+            {
+              enabled: (d.querySelector('[data-field="enabled"]') as HTMLInputElement).checked,
+              adult: value(d, '[data-field="adult"]'),
+              child: value(d, '[data-field="child"]'),
+            },
+          ])
+        ),
       },
     }),
     umrah: (form) => ({

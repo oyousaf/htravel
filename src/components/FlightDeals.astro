@@ -1,0 +1,108 @@
+---
+import type { DealView } from "../lib/flightDeals";
+import { dateRange, dayDate, gbp } from "../lib/packages";
+import { site } from "../data/site";
+
+interface Props {
+  deals: DealView[];
+}
+
+const { deals } = Astro.props;
+
+const enquire = (d: DealView) =>
+  `${site.whatsappHref}?text=${encodeURIComponent(
+    `Hi, I'm interested in the ${d.title} offer (${dateRange(d.departDate, d.returnDate)}).`
+  )}`;
+---
+
+<div class="text-center mb-10" data-animate>
+  <p class="text-amber-300 font-semibold uppercase text-sm tracking-wide mb-3">Special Family Discount</p>
+  <h2 class="text-3xl sm:text-4xl font-bold text-white">Special Offers</h2>
+  <p class="text-white/60 mt-2">Return flights at family prices, while seats last.</p>
+</div>
+
+<div
+  class:list={[
+    "grid gap-6",
+    deals.length === 1 ? "max-w-xl mx-auto" : deals.length === 2 ? "md:grid-cols-2" : "md:grid-cols-2 lg:grid-cols-3",
+  ]}
+>
+  {
+    deals.map((d) => (
+      <article
+        data-animate
+        class="flex flex-col rounded-3xl border border-amber-300/25 bg-linear-to-b from-navy-light to-navy-dark/80 p-6 shadow-lg shadow-black/20"
+      >
+        <p class="text-xs font-semibold uppercase tracking-wide text-amber-300">{d.title}</p>
+
+        <p class="mt-4 flex items-center gap-3 font-mono text-3xl font-bold text-white" aria-hidden="true">
+          {d.origin.code}
+          <span class="text-teal text-xl">{d.returnFrom ? "→" : "⇄"}</span>
+          {d.destination.code}
+          {d.returnFrom && (
+            <>
+              <span class="text-white/35 text-xl">·</span>
+              {d.returnFrom.code}
+              <span class="text-teal text-xl">→</span>
+              {d.origin.code}
+            </>
+          )}
+        </p>
+        <h3 class="mt-1 text-white/80">
+          {d.origin.city} to {d.destination.city}
+          {d.returnFrom ? `, back from ${d.returnFrom.city}` : " return"}
+        </h3>
+        <p class="mt-1 text-sm text-white/55">
+          {dateRange(d.departDate, d.returnDate)} · {d.airline} via {d.via}
+        </p>
+
+        <dl class="mt-6 grid grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-navy-dark/60 ring-1 ring-white/10 px-4 py-3">
+            <dt class="text-xs text-white/55">Adult</dt>
+            <dd class="text-2xl font-bold text-teal tabular-nums">{gbp(d.adult)}</dd>
+          </div>
+          <div class="rounded-2xl bg-navy-dark/60 ring-1 ring-white/10 px-4 py-3">
+            <dt class="text-xs text-white/55">Youth &amp; child</dt>
+            <dd class="text-2xl font-bold text-teal tabular-nums">{gbp(d.child)}</dd>
+          </div>
+        </dl>
+        {d.baggage && <p class="mt-3 text-sm text-white/60">Includes {d.baggage}.</p>}
+
+        <details class="group mt-4 flex-1">
+          <summary class="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-white/80 hover:text-white [&::-webkit-details-marker]:hidden">
+            <span class="transition-transform group-open:rotate-90" aria-hidden="true">›</span>
+            Flight times
+          </summary>
+          <ol class="mt-3 divide-y divide-white/10 rounded-2xl ring-1 ring-white/10 text-sm">
+            {d.flights.map((f) => (
+              <li class="grid grid-cols-[auto_1fr] gap-x-3 px-4 py-2.5">
+                <span class="font-mono text-xs text-white/55 pt-0.5">{f.flight}</span>
+                <span>
+                  <span class="block text-xs text-white/55">{dayDate(f.date)}</span>
+                  <span class="text-white">
+                    {f.from} {f.departs} → {f.to}
+                    {f.arrives && ` ${f.arrives}`}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p class="mt-2 text-xs text-white/45">Local times.</p>
+        </details>
+
+        <a
+          href={enquire(d)}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-6 inline-flex justify-center rounded-full bg-teal px-6 py-3 text-sm font-semibold text-navy-dark hover:bg-teal-dark transition-colors"
+        >
+          Book on WhatsApp
+        </a>
+      </article>
+    ))
+  }
+</div>
+
+<p class="mt-6 text-center text-sm text-white/55" data-animate>
+  Prices per person. Or call us on <a href={site.mobileHref} class="text-teal underline underline-offset-4">{site.mobile}</a>.
+</p>
